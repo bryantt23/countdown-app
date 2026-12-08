@@ -1,1 +1,55 @@
-alert('hii')
+let timer = null
+let time = null
+const START_TIME = 21
+const startButton = document.querySelector(".start")
+
+const getNextReminderTime = (start) => {
+    return start - (Math.floor(Math.random() * (4 - 2 + 1)) + 2)
+}
+
+const generateReminderTimes = () => {
+    const reminderTimes = []
+    let reminderTime = getNextReminderTime(START_TIME)
+    do {
+        reminderTimes.push(reminderTime)
+        reminderTime = getNextReminderTime(reminderTime)
+    } while (reminderTime > 0)
+
+    return reminderTimes
+}
+
+const start = () => {
+    clearInterval(timer)
+    // debugger
+    const reminderTimes = generateReminderTimes()
+    time = START_TIME
+    speak("Begin your meditation")
+    timer = setInterval(() => {
+        console.log(time)
+        if (reminderTimes.includes(time)) {
+            console.log(`Breathe, ${time} remaining`)
+            speak(`Breathe, ${time} remaining`)
+        }
+        time--
+        if (time === 0) {
+            clearInterval(timer)
+            speak(`Breathe, you have finished your meditation`)
+
+        }
+    }, 1000)
+}
+
+startButton.addEventListener("click", start)
+
+function speak(message) {
+    const utterance = new SpeechSynthesisUtterance(message);
+
+    // Optional voice adjustments (default is 1)
+    utterance.rate = 1.0;   // Speed (0.1 to 10)
+    utterance.pitch = 1.0;  // Tone (0 to 2)
+    utterance.volume = 1.0; // Volume (0 to 1)
+
+    window.speechSynthesis.speak(utterance);
+}
+
+
