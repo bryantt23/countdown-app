@@ -20,21 +20,19 @@ const generateReminderTimes = () => {
 
 const start = () => {
     clearInterval(timer)
-    // debugger
     const reminderTimes = generateReminderTimes()
     time = START_TIME
     speak("Begin your meditation")
     timer = setInterval(() => {
+        time--
         console.log(time)
         if (reminderTimes.includes(time)) {
             console.log(`Breathe, ${time} remaining`)
             speak(`Breathe, ${time} remaining`)
         }
-        time--
         if (time === 0) {
             clearInterval(timer)
             speak(`Breathe, you have finished your meditation`)
-
         }
     }, 1000)
 }
