@@ -27,7 +27,8 @@ const start = () => {
         wakeLock = WakeLockSentinel.navigator.wakeLock.request("screen")
     }
     catch (error) {
-        alert("Couldn't keep screen awake:", error)
+        alert(`${error.name}: ${error.message}`)
+        console.error("Couldn't keep screen awake:", error.name, error.message)
     }
     const reminderTimes = generateReminderTimes()
     time = START_TIME
