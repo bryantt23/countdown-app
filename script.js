@@ -20,11 +20,11 @@ const generateReminderTimes = () => {
     return reminderTimes
 }
 
-const start = () => {
+const start = async () => {
     clearInterval(timer)
 
     try {
-        wakeLock = WakeLockSentinel.navigator.wakeLock.request("screen")
+        wakeLock = await navigator.wakeLock.request("screen")
     }
     catch (error) {
         alert(`${error.name}: ${error.message}`)
