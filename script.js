@@ -1,5 +1,6 @@
 let timer = null
 let time = null
+let wakeLock = null
 const START_TIME = 600
 const startButton = document.querySelector(".start")
 const timeElement = document.querySelector(".time")
@@ -21,6 +22,13 @@ const generateReminderTimes = () => {
 
 const start = () => {
     clearInterval(timer)
+
+    try {
+        wakeLock = WakeLockSentinel.navigator.wakeLock.request("screen")
+    }
+    catch (error) {
+        alert("Couldn't keep screen awake:", error)
+    }
     const reminderTimes = generateReminderTimes()
     time = START_TIME
     speak("Begin your meditation")
@@ -34,6 +42,7 @@ const start = () => {
         }
         if (time === 0) {
             // clearInterval(timer)
+            wakeLock?.release()
             speak(`Breathe, you have finished your meditation`)
         }
     }, 1000)
