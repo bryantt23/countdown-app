@@ -39,7 +39,7 @@ const start = async () => {
         timeElement.textContent = `${time}`
         if (reminderTimes.includes(time)) {
             console.log(`Breathe, ${time} remaining`)
-            speak(`Breathe, ${time} remaining`)
+            // speak(`Breathe, ${time} remaining`)
         }
         if (time === 0) {
             // clearInterval(timer)
