@@ -1,7 +1,8 @@
 let timer = null
 let time = null
-const START_TIME = 21
+const START_TIME = 600
 const startButton = document.querySelector(".start")
+const timeElement = document.querySelector(".time")
 
 const getNextReminderTime = (start) => {
     return start - (Math.floor(Math.random() * (4 - 2 + 1)) + 2)
@@ -26,12 +27,13 @@ const start = () => {
     timer = setInterval(() => {
         time--
         console.log(time)
+        timeElement.textContent = `${time}`
         if (reminderTimes.includes(time)) {
             console.log(`Breathe, ${time} remaining`)
             speak(`Breathe, ${time} remaining`)
         }
         if (time === 0) {
-            clearInterval(timer)
+            // clearInterval(timer)
             speak(`Breathe, you have finished your meditation`)
         }
     }, 1000)
