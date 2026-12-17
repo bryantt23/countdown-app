@@ -1,12 +1,13 @@
 let timer = null
 let time = null
 let wakeLock = null
-const START_TIME = 600
+const START_TIME = 21
+const SECONDS_IN_A_MINUTE = 60
 const startButton = document.querySelector(".start")
 const timeElement = document.querySelector(".time")
 
 const getNextReminderTime = (start) => {
-    return start - (Math.floor(Math.random() * (4 - 2 + 1)) + 2)
+    return start - (Math.floor(Math.random() * 3) + 1)
 }
 
 const generateReminderTimes = () => {
@@ -31,18 +32,19 @@ const start = async () => {
         console.error("Couldn't keep screen awake:", error.name, error.message)
     }
     const reminderTimes = generateReminderTimes()
-    time = START_TIME
+    time = START_TIME * SECONDS_IN_A_MINUTE
     speak("Begin your meditation")
     timer = setInterval(() => {
         time--
-        console.log(time)
-        timeElement.textContent = `${time}`
-        if (reminderTimes.includes(time)) {
+        const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
+        const seconds = time % SECONDS_IN_A_MINUTE
+        timeElement.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
+        if (reminderTimes.includes(time / SECONDS_IN_A_MINUTE)) {
             console.log(`Breathe, ${time} remaining`)
-            // speak(`Breathe, ${time} remaining`)
+            speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes remaining`)
         }
         if (time === 0) {
-            // clearInterval(timer)
+            clearInterval(timer)
             wakeLock?.release()
             speak(`Breathe, you have finished your meditation`)
         }
