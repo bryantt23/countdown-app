@@ -1,9 +1,12 @@
 let timer = null
 let time = null
 let wakeLock = null
+let reminderTimes
 const START_TIME = 21
 const SECONDS_IN_A_MINUTE = 60
 const startButton = document.querySelector(".start")
+const pauseButton = document.querySelector(".pause")
+const resumeButton = document.querySelector(".resume")
 const timeElement = document.querySelector(".time")
 
 const getNextReminderTime = (start) => {
@@ -21,19 +24,23 @@ const generateReminderTimes = () => {
     return reminderTimes
 }
 
-const start = async () => {
-    clearInterval(timer)
+const resume = () => {
+    speak("Resume your meditation")
+    resumeButton.style.visibility = "hidden"
+    pauseButton.style.visibility = "visible"
 
-    try {
-        wakeLock = await navigator.wakeLock.request("screen")
-    }
-    catch (error) {
-        alert(`${error.name}: ${error.message}`)
-        console.error("Couldn't keep screen awake:", error.name, error.message)
-    }
-    const reminderTimes = generateReminderTimes()
-    time = START_TIME * SECONDS_IN_A_MINUTE
-    speak("Begin your meditation")
+    startTimer()
+}
+
+const pause = () => {
+    clearInterval(timer)
+    speak("Meditation paused")
+    pauseButton.style.visibility = "hidden"
+    resumeButton.style.visibility = "visible"
+}
+
+const startTimer = () => {
+    clearInterval(timer)
     timer = setInterval(() => {
         time--
         const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
@@ -47,11 +54,38 @@ const start = async () => {
             clearInterval(timer)
             wakeLock?.release()
             speak(`Breathe, you have finished your meditation`)
+            startButton.style.visibility = 'visible'
+            resumeButton.style.visibility = 'hidden'
+            pauseButton.style.visibility = 'hidden'
         }
     }, 1000)
 }
 
+const start = async () => {
+    clearInterval(timer)
+
+    try {
+        wakeLock = await navigator.wakeLock.request("screen")
+    }
+    catch (error) {
+        alert(`${error.name}: ${error.message}`)
+        console.error("Couldn't keep screen awake:", error.name, error.message)
+    }
+    reminderTimes = generateReminderTimes()
+    console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
+    time = START_TIME * SECONDS_IN_A_MINUTE
+    speak("Begin your meditation")
+    startButton.style.visibility = "hidden"
+    pauseButton.style.visibility = "visible"
+
+    startTimer()
+}
+
 startButton.addEventListener("click", start)
+pauseButton.addEventListener("click", pause)
+resumeButton.addEventListener("click", resume)
+pauseButton.style.visibility = "hidden"
+resumeButton.style.visibility = "hidden"
 
 function speak(message) {
     const utterance = new SpeechSynthesisUtterance(message);
