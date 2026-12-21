@@ -83,29 +83,6 @@ const startTimer = () => {
     }, 1000)
 }
 
-const startOpenEnded = async () => {
-    timerUp = true
-    clearInterval(timer)
-
-    try {
-        wakeLock = await navigator.wakeLock.request("screen")
-    }
-    catch (error) {
-        alert(`${error.name}: ${error.message}`)
-        console.error("Couldn't keep screen awake:", error.name, error.message)
-    }
-    reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
-    console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
-    time = 0
-    speak("Begin your meditation")
-    startButton.style.visibility = "hidden"
-    startOpenEndedButton.style.visibility = "hidden"
-    pauseButton.style.visibility = "visible"
-
-    startOpenEndedTimer()
-}
-
-
 
 const startOpenEndedTimer = () => {
     clearInterval(timer)
@@ -131,8 +108,6 @@ const startOpenEndedTimer = () => {
     }, 1000)
 }
 
-
-
 const start = async () => {
     clearInterval(timer)
 
@@ -143,19 +118,36 @@ const start = async () => {
         alert(`${error.name}: ${error.message}`)
         console.error("Couldn't keep screen awake:", error.name, error.message)
     }
-    reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
+    if (timerUp) {
+        reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
+        time = 0
+        startOpenEndedTimer()
+    }
+    else {
+        reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
+        time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
+        startTimer()
+    }
     console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
-    time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
     speak("Begin your meditation")
     startButton.style.visibility = "hidden"
     startOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
 
-    startTimer()
 }
 
-startButton.addEventListener("click", start)
-startOpenEndedButton.addEventListener("click", startOpenEnded)
+const startCountDown = () => {
+    timerUp = false
+    start()
+}
+
+const startCountUp = () => {
+    timerUp = true
+    start()
+}
+
+startButton.addEventListener("click", startCountDown)
+startOpenEndedButton.addEventListener("click", startCountUp)
 pauseButton.addEventListener("click", pause)
 resumeButton.addEventListener("click", resume)
 resumeOpenEndedButton.addEventListener("click", resumeOpenEnded)
