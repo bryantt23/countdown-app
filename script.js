@@ -34,7 +34,7 @@ const resume = () => {
     resumeOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
 
-    startTimer()
+    startTimer(0)
 }
 
 const resumeOpenEnded = () => {
@@ -43,7 +43,7 @@ const resumeOpenEnded = () => {
     resumeOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
 
-    startOpenEndedTimer()
+    startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
 }
 
 const pause = () => {
@@ -58,44 +58,23 @@ const pause = () => {
     pauseButton.style.visibility = "hidden"
 }
 
-const startTimer = () => {
-    timerUp = false
+const startTimer = (endTime) => {
     clearInterval(timer)
     timer = setInterval(() => {
-        time--
+        if (timerUp) {
+            time++
+        }
+        else {
+            time--
+        }
         const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
         const seconds = time % SECONDS_IN_A_MINUTE
         timeElement.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
         if (reminderTimes.includes(time / SECONDS_IN_A_MINUTE)) {
             console.log(`Breathe, ${time} remaining`)
-            speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes remaining`)
+            speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes ${timerUp ? 'elapsed' : 'remaining'}`)
         }
-        if (time === 0) {
-            clearInterval(timer)
-            wakeLock?.release()
-            speak(`Breathe, you have finished your meditation`)
-            startButton.style.visibility = 'visible'
-            startOpenEndedButton.style.visibility = 'visible'
-            resumeButton.style.visibility = 'hidden'
-            resumeOpenEndedButton.style.visibility = 'hidden'
-            pauseButton.style.visibility = 'hidden'
-        }
-    }, 1000)
-}
-
-
-const startOpenEndedTimer = () => {
-    clearInterval(timer)
-    timer = setInterval(() => {
-        time++
-        const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
-        const seconds = time % SECONDS_IN_A_MINUTE
-        timeElement.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
-        if (reminderTimes.includes(time / SECONDS_IN_A_MINUTE)) {
-            console.log(`Breathe, ${time} elapsed`)
-            speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes elapsed`)
-        }
-        if (time === COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE) {
+        if (time === endTime) {
             clearInterval(timer)
             wakeLock?.release()
             speak(`Breathe, you have finished your meditation`)
@@ -121,12 +100,12 @@ const start = async () => {
     if (timerUp) {
         reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
         time = 0
-        startOpenEndedTimer()
+        startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
     }
     else {
         reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
         time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
-        startTimer()
+        startTimer(0)
     }
     console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
     speak("Begin your meditation")
