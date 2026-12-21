@@ -34,16 +34,12 @@ const resume = () => {
     resumeOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
 
-    startTimer(0)
-}
-
-const resumeOpenEnded = () => {
-    speak("Resume your meditation")
-    resumeButton.style.visibility = "hidden"
-    resumeOpenEndedButton.style.visibility = "hidden"
-    pauseButton.style.visibility = "visible"
-
-    startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
+    if (timerUp) {
+        startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
+    }
+    else {
+        startTimer(0)
+    }
 }
 
 const pause = () => {
@@ -129,7 +125,7 @@ startButton.addEventListener("click", startCountDown)
 startOpenEndedButton.addEventListener("click", startCountUp)
 pauseButton.addEventListener("click", pause)
 resumeButton.addEventListener("click", resume)
-resumeOpenEndedButton.addEventListener("click", resumeOpenEnded)
+resumeOpenEndedButton.addEventListener("click", resume)
 pauseButton.style.visibility = "hidden"
 resumeButton.style.visibility = "hidden"
 resumeOpenEndedButton.style.visibility = "hidden"
