@@ -12,6 +12,7 @@ const resumeButton = document.querySelector(".resume")
 const resumeOpenEndedButton = document.querySelector(".resume-open-ended")
 const timeElement = document.querySelector(".time")
 let timerUp = true;
+let runSessionTimer
 
 const getNextReminderTime = (start) => {
     return start - (Math.floor(Math.random() * 3) + 1)
@@ -34,12 +35,7 @@ const resume = () => {
     resumeOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
 
-    if (timerUp) {
-        startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
-    }
-    else {
-        startTimer(0)
-    }
+    runSessionTimer()
 }
 
 const pause = () => {
@@ -54,15 +50,10 @@ const pause = () => {
     pauseButton.style.visibility = "hidden"
 }
 
-const startTimer = (endTime) => {
+const startTimer = (endTime, timeChange) => {
     clearInterval(timer)
     timer = setInterval(() => {
-        if (timerUp) {
-            time++
-        }
-        else {
-            time--
-        }
+        time += timeChange
         const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
         const seconds = time % SECONDS_IN_A_MINUTE
         timeElement.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
@@ -96,19 +87,19 @@ const start = async () => {
     if (timerUp) {
         reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
         time = 0
-        startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE)
+        runSessionTimer = () => startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE, 1)
     }
     else {
         reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
         time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
-        startTimer(0)
+        runSessionTimer = () => startTimer(0, -1)
     }
+    runSessionTimer()
     console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
     speak("Begin your meditation")
     startButton.style.visibility = "hidden"
     startOpenEndedButton.style.visibility = "hidden"
     pauseButton.style.visibility = "visible"
-
 }
 
 const startCountDown = () => {
