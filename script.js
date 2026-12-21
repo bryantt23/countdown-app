@@ -2,8 +2,8 @@ let timer = null
 let time = null
 let wakeLock = null
 let reminderTimes
-const START_TIME = 21
-const END_TIME = 120
+const COUNTDOWN_MINUTES = 21
+const COUNT_UP_LIMIT_MINUTES = 120
 const SECONDS_IN_A_MINUTE = 60
 const startButton = document.querySelector(".start")
 const startOpenEndedButton = document.querySelector(".open-ended")
@@ -17,20 +17,9 @@ const getNextReminderTime = (start) => {
     return start - (Math.floor(Math.random() * 3) + 1)
 }
 
-const generateReminderTimes = () => {
+const generateReminderTimes = (startMinute) => {
     const reminderTimes = []
-    let reminderTime = getNextReminderTime(START_TIME)
-    do {
-        reminderTimes.push(reminderTime)
-        reminderTime = getNextReminderTime(reminderTime)
-    } while (reminderTime > 0)
-
-    return reminderTimes
-}
-
-const generateOpenEndedReminderTimes = () => {
-    const reminderTimes = []
-    let reminderTime = getNextReminderTime(END_TIME)
+    let reminderTime = getNextReminderTime(startMinute)
     do {
         reminderTimes.push(reminderTime)
         reminderTime = getNextReminderTime(reminderTime)
@@ -105,7 +94,7 @@ const startOpenEnded = async () => {
         alert(`${error.name}: ${error.message}`)
         console.error("Couldn't keep screen awake:", error.name, error.message)
     }
-    reminderTimes = generateOpenEndedReminderTimes()
+    reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
     console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
     time = 0
     speak("Begin your meditation")
@@ -129,7 +118,7 @@ const startOpenEndedTimer = () => {
             console.log(`Breathe, ${time} elapsed`)
             speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes elapsed`)
         }
-        if (time === END_TIME * SECONDS_IN_A_MINUTE) {
+        if (time === COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE) {
             clearInterval(timer)
             wakeLock?.release()
             speak(`Breathe, you have finished your meditation`)
@@ -154,9 +143,9 @@ const start = async () => {
         alert(`${error.name}: ${error.message}`)
         console.error("Couldn't keep screen awake:", error.name, error.message)
     }
-    reminderTimes = generateReminderTimes()
+    reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
     console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
-    time = START_TIME * SECONDS_IN_A_MINUTE
+    time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
     speak("Begin your meditation")
     startButton.style.visibility = "hidden"
     startOpenEndedButton.style.visibility = "hidden"
