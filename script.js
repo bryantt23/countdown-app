@@ -1,0 +1,135 @@
+let timer = null
+let time = null
+let wakeLock = null
+let reminderTimes
+const COUNTDOWN_MINUTES = 21
+const COUNT_UP_LIMIT_MINUTES = 120
+const SECONDS_IN_A_MINUTE = 60
+const startButton = document.querySelector(".start")
+const startOpenEndedButton = document.querySelector(".open-ended")
+const pauseButton = document.querySelector(".pause")
+const resumeButton = document.querySelector(".resume")
+const resumeOpenEndedButton = document.querySelector(".resume-open-ended")
+const timeElement = document.querySelector(".time")
+let timerUp = true;
+let runSessionTimer
+
+const getNextReminderTime = (start) => {
+    return start - (Math.floor(Math.random() * 3) + 1)
+}
+
+const generateReminderTimes = (startMinute) => {
+    const reminderTimes = []
+    let reminderTime = getNextReminderTime(startMinute)
+    do {
+        reminderTimes.push(reminderTime)
+        reminderTime = getNextReminderTime(reminderTime)
+    } while (reminderTime > 0)
+
+    return reminderTimes
+}
+
+const resume = () => {
+    speak("Resume your meditation")
+    resumeButton.style.visibility = "hidden"
+    resumeOpenEndedButton.style.visibility = "hidden"
+    pauseButton.style.visibility = "visible"
+
+    runSessionTimer()
+}
+
+const pause = () => {
+    clearInterval(timer)
+    speak("Meditation paused")
+    if (timerUp) {
+        resumeOpenEndedButton.style.visibility = "visible"
+    }
+    else {
+        resumeButton.style.visibility = "visible"
+    }
+    pauseButton.style.visibility = "hidden"
+}
+
+const startTimer = (endTime, timeChange) => {
+    clearInterval(timer)
+    timer = setInterval(() => {
+        time += timeChange
+        const minutes = Math.floor(time / SECONDS_IN_A_MINUTE)
+        const seconds = time % SECONDS_IN_A_MINUTE
+        timeElement.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
+        if (reminderTimes.includes(time / SECONDS_IN_A_MINUTE)) {
+            console.log(`Breathe, ${time} remaining`)
+            speak(`Breathe, ${time / SECONDS_IN_A_MINUTE} minutes ${timerUp ? 'elapsed' : 'remaining'}`)
+        }
+        if (time === endTime) {
+            clearInterval(timer)
+            wakeLock?.release()
+            speak(`Breathe, you have finished your meditation`)
+            startButton.style.visibility = 'visible'
+            startOpenEndedButton.style.visibility = 'visible'
+            resumeButton.style.visibility = 'hidden'
+            resumeOpenEndedButton.style.visibility = 'hidden'
+            pauseButton.style.visibility = 'hidden'
+        }
+    }, 1000)
+}
+
+const start = async () => {
+    clearInterval(timer)
+
+    try {
+        wakeLock = await navigator.wakeLock.request("screen")
+    }
+    catch (error) {
+        alert(`${error.name}: ${error.message}`)
+        console.error("Couldn't keep screen awake:", error.name, error.message)
+    }
+    if (timerUp) {
+        reminderTimes = generateReminderTimes(COUNT_UP_LIMIT_MINUTES)
+        time = 0
+        runSessionTimer = () => startTimer(COUNT_UP_LIMIT_MINUTES * SECONDS_IN_A_MINUTE, 1)
+    }
+    else {
+        reminderTimes = generateReminderTimes(COUNTDOWN_MINUTES)
+        time = COUNTDOWN_MINUTES * SECONDS_IN_A_MINUTE
+        runSessionTimer = () => startTimer(0, -1)
+    }
+    runSessionTimer()
+    console.log("🚀 ~ start ~ reminderTimes:", reminderTimes)
+    speak("Begin your meditation")
+    startButton.style.visibility = "hidden"
+    startOpenEndedButton.style.visibility = "hidden"
+    pauseButton.style.visibility = "visible"
+}
+
+const startCountDown = () => {
+    timerUp = false
+    start()
+}
+
+const startCountUp = () => {
+    timerUp = true
+    start()
+}
+
+startButton.addEventListener("click", startCountDown)
+startOpenEndedButton.addEventListener("click", startCountUp)
+pauseButton.addEventListener("click", pause)
+resumeButton.addEventListener("click", resume)
+resumeOpenEndedButton.addEventListener("click", resume)
+pauseButton.style.visibility = "hidden"
+resumeButton.style.visibility = "hidden"
+resumeOpenEndedButton.style.visibility = "hidden"
+
+function speak(message) {
+    const utterance = new SpeechSynthesisUtterance(message);
+
+    // Optional voice adjustments (default is 1)
+    utterance.rate = 1.0;   // Speed (0.1 to 10)
+    utterance.pitch = 1.0;  // Tone (0 to 2)
+    utterance.volume = 1.0; // Volume (0 to 1)
+
+    window.speechSynthesis.speak(utterance);
+}
+
+
